@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+.next/
+.DS_Store
+ml/datasets/
+ml/models/
+*.pem
+test-results/
+playwright-report/
+*.tsbuildinfo
+next-env.d.ts

@@ -1,0 +1,81 @@
+# `docker compose up db` for a database only, `docker compose up --build` for everything.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: changeguard
+      POSTGRES_PASSWORD: changeguard_local # local use only; change it anywhere shared
+      POSTGRES_DB: changeguard
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "changeguard"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    # Append-only, so queued analyses survive a restart.
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment: &backend-env
+      # "production" marks the session cookie Secure, which needs HTTPS in front.
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: postgresql+psycopg://changeguard:changeguard_local@db:5432/changeguard
+      ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      GITHUB_ALLOW_PRIVATE: ${GITHUB_ALLOW_PRIVATE:-false}
+      GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-none}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+      TASK_QUEUE: celery
+      REDIS_URL: redis://redis:6379/0
+      GITHUB_APP_ID: ${GITHUB_APP_ID:-}
+      GITHUB_APP_SLUG: ${GITHUB_APP_SLUG:-}
+      GITHUB_APP_PRIVATE_KEY: ${GITHUB_APP_PRIVATE_KEY:-}
+      GITHUB_APP_CLIENT_ID: ${GITHUB_APP_CLIENT_ID:-}
+      GITHUB_APP_CLIENT_SECRET: ${GITHUB_APP_CLIENT_SECRET:-}
+      OTEL_EXPORTER: ${OTEL_EXPORTER:-none}
+      OTEL_ENDPOINT: ${OTEL_ENDPOINT:-http://host.docker.internal:4318}
+
+  worker:
+    build: ./backend
+    command: ["celery", "-A", "app.worker", "worker", "--concurrency", "2", "--loglevel", "info"]
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      backend:
+        condition: service_started
+    environment: *backend-env
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        API_URL: http://backend:8000
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:3000:3000"
+
+volumes:
+  db-data:
+  redis-data:
