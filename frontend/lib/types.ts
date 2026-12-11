@@ -125,4 +125,5 @@ export type AnalysisDetail = AnalysisSummary & {
   repository: Repository;
   report: Report | null;
   explanation: Explanation | null;
+  model_configured: boolean;
 };

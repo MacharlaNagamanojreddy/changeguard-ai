@@ -61,6 +61,7 @@ def show(analysis_id: int, user: CurrentUser, session: Db) -> dict:
         "repository": repository_view(repository),
         "report": analysis.report,
         "explanation": analysis.explanation,
+        "model_configured": llm_provider() is not None,
     }
 
 

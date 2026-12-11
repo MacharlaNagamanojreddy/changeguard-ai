@@ -77,8 +77,9 @@ def remove_member(organization_id: int, user_id: int, user: CurrentUser, session
     if membership.role == "owner" and my_role != "owner":
         raise HTTPException(403, "Only an owner can remove an owner.")
     _keep_an_owner(session, membership)
+    removed = session.get(User, user_id)
     session.delete(membership)
-    audit(session, organization_id, user.id, "member.removed", user_id=user_id)
+    audit(session, organization_id, user.id, "member.removed", member=removed.email)
     session.commit()
 
 

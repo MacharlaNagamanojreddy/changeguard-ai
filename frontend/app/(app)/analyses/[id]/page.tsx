@@ -134,7 +134,7 @@ export default function AnalysisPage() {
       <Card
         title="Explanation"
         aside={
-          can("member") && (
+          data.model_configured && can("member") && (
             <Button
               secondary
               disabled={action.busy}

@@ -279,3 +279,17 @@ def test_bodies_without_a_declared_length_are_refused(make_client):
     chunks = iter([b"{}"])
     response = make_client().post("/api/v1/auth/login", content=chunks, headers=CSRF)
     assert response.status_code == 411
+
+
+def test_removing_a_member(owner, make_client):
+    other = make_client()
+    register(other, "helper@example.com", "Helper Co")
+    members = f"/api/v1/organizations/{owner.org}/members"
+    added = owner.post(members, json={"email": "helper@example.com", "role": "member"})
+    assert added.status_code == 201, added.text
+    removed = owner.delete(f"{members}/{added.json()['user_id']}")
+    assert removed.status_code == 204, removed.text
+    assert [m["email"] for m in owner.get(members).json()] == ["owner@example.com"]
+    log = owner.get(f"/api/v1/audit-logs?organization_id={owner.org}").json()
+    assert log[0]["action"] == "member.removed"
+    assert log[0]["detail"] == {"member": "helper@example.com"}
