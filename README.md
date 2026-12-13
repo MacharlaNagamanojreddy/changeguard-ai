@@ -130,3 +130,7 @@ Browser tests need the demo data loaded:
 | `frontend/` | Next.js web app |
 | `ml/` | Dataset builder, evaluation and results |
 | `docs/` | [Requirements](docs/requirements.md), [architecture](docs/architecture.md), [risk scoring](docs/risk-scoring.md), [API](docs/api.md), [security](docs/security.md), [deployment and demo](docs/deployment.md), [ML evaluation](docs/ml-evaluation.md) |
+
+## License
+
+Released under the [MIT License](LICENSE). Copyright (c) 2026 Macharla Naga Manoj Reddy.
