@@ -9,6 +9,7 @@
 ![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?style=flat-square&logo=docker&logoColor=white)
+![Tests](https://img.shields.io/badge/backend%20tests-76%20passed-2ea44f?style=flat-square)
 
 [Features](#features) · [How it works](#how-it-works) · [Docker](#run-it-with-docker) · [Without Docker](#run-it-without-docker) · [Checks](#checks) · [Layout](#layout)
 
@@ -17,6 +18,17 @@
 > **Status:** the planned features work on one machine, natively and in Docker. It has not been
 > deployed to a server, the GitHub App sign-in has only been tested against a fake GitHub, and the
 > score weights are not validated against real outcomes.
+
+## Results at a glance
+
+| Check | Result |
+|---|---|
+| Backend tests (`uv run pytest`) | **76 passed** in about 22 s |
+| Python lint (`ruff check`) | All checks passed |
+| Frontend lint and production build | Both pass |
+| Browser (Playwright) tests | Not run for this summary. They need the demo data loaded, see [Checks](#checks) |
+
+These are from a run on the author's Mac.
 
 ## Features
 
