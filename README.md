@@ -1,11 +1,24 @@
+<div align="center">
+
 # ChangeGuard AI
 
-Analyzes a pull request and reports what it affects, what is untested and how
-risky it is, with the evidence for each finding.
+**Analyzes a pull request and reports what it affects, what is untested and how risky it is, with the evidence for each finding.**
 
-**Status:** the planned features work on one machine, natively and in Docker. It has not been
-deployed to a server, the GitHub App sign-in has only been tested against a fake GitHub, and the
-score weights are not validated against real outcomes.
+![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=flat-square&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-ready-2496ED?style=flat-square&logo=docker&logoColor=white)
+
+[Features](#features) · [How it works](#how-it-works) · [Docker](#run-it-with-docker) · [Without Docker](#run-it-without-docker) · [Checks](#checks) · [Layout](#layout)
+
+</div>
+
+> **Status:** the planned features work on one machine, natively and in Docker. It has not been
+> deployed to a server, the GitHub App sign-in has only been tested against a fake GitHub, and the
+> score weights are not validated against real outcomes.
+
+## Features
 
 * Reads GitHub pull requests (GitHub App, token or webhook) or a local Git repository.
 * Finds changed Python, JavaScript and TypeScript symbols and what imports them.
@@ -15,6 +28,19 @@ score weights are not validated against real outcomes.
 * Shows the affected files as a 3D graph, with a 2D view of the same data.
 * Optional Redis and Celery worker, and OpenTelemetry tracing.
 * Machine learning was evaluated and is [not used](docs/ml-evaluation.md).
+
+## How it works
+
+```mermaid
+flowchart LR
+    G["GitHub PR<br/>(App, token or webhook)"] --> B
+    L["Local Git repository"] --> B
+    B["FastAPI backend<br/>changed symbols and importers"] --> S["Deterministic<br/>risk score"]
+    E["Evidence<br/>coverage, JUnit, history, incidents"] --> S
+    S --> X["Explanation<br/>template or local Ollama,<br/>checked against evidence"]
+    S --> U["Next.js UI<br/>3D and 2D impact graph"]
+    X --> U
+```
 
 ## Run it with Docker
 
